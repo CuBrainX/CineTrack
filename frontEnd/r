@@ -1,0 +1,218 @@
+const SERVER_URL = "http://localhost:4000"
+
+let title = document.querySelector("#titleInput");
+let director = document.querySelector("#directorInput");
+let genre = document.querySelector("#genreInput");
+let releaseYear = document.querySelector("#releaseYearInput");
+let runtimeMinutes = document.querySelector("#runTimeInput");
+let featured = document.querySelector("#featuredInput");
+let description = document.querySelector("#descriptionInput");
+let filter = document.querySelector("#filter");
+let search = document.querySelector("#search");
+let previous = document.querySelector("#prev");
+let next = document.querySelector("#next");
+let numberDisplay = document.querySelector("#numberDisplay");
+let totalPages = 1;
+let editing = false;
+let filtering = "";
+let searching = "";
+let page = 1;
+
+function openDialog() {
+  document.querySelector(".dialog").showModal();
+}
+
+document.querySelector(".openDialog").addEventListener("click", () => {
+  openDialog();
+  document.querySelector(".heading").textContent = "Add New Data:";
+  title.value = null;
+  genre.value = "Filter";
+  director.value = null;
+  description.value = null;
+  releaseYear.value = null;
+  runtimeMinutes.value = null;
+  featured.checked = null;
+});
+
+function closeDialog() {
+  document.querySelector(".dialog").close();
+}
+
+document.querySelector(".closeDialog").addEventListener("click", () => {
+  closeDialog();
+});
+
+document.querySelector(".submit").addEventListener("click", async (e) => {
+  e.preventDefault();
+
+  if (editing) {
+    await updateMovie(currentEditId);
+  } else {
+    await postMovie();
+  }
+
+  getMovies();
+  closeDialog();
+});
+
+async function getMovies() {
+  let url = `http://localhost:4000/movies?page=${page}&search=${searching}&genre=${filtering}`;
+  let response = await fetch(url);
+  let data = await response.json();
+  console.log(data);
+
+  if (!response.ok) {
+    alert(data.message || "Error");
+  } else {
+    showAllMovies(data);
+    totalPages = data.paganation.total_pages;
+  }
+}
+
+async function postMovie() {
+  let response = await fetch("http://localhost:4000/movie", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: title.value,
+      genre: genre.value,
+      director: director.value,
+      description: description.value,
+      release_year: Number(releaseYear.value),
+      runtime_minutes: Number(runtimeMinutes.value),
+      is_featured: featured.value,
+    }),
+  });
+  let data = await response.json();
+  console.log(data);
+
+  if (!response.ok) {
+    alert(data.message);
+  }
+}
+
+function showAllMovies(data) {
+  console.log(data.data, "hgcv");
+
+  document.querySelector("#tableBody").innerHTML = "";
+  data.data.forEach((movie) => {
+    showMovie(movie);
+  });
+}
+
+function showMovie(movie) {
+  let row = document.createElement("tr");
+  row.classList.add("data");
+  row.innerHTML = `
+              <td class="Id">${movie.id}</td>
+          <td class="title">${movie.title}</td>
+          <td class="genre">${movie.genre}</td>
+          <td class="director">${movie.director}</td>
+          <td class="description">${movie.description}</td>
+          <td class="releaseYear">${movie.release_year}</td>
+          <td class="runtimeMinutes">${movie.runtime_minutes}</td>
+          <td class="featured">${movie.is_featured}</td>
+          <td class="actionsBtn">
+            <button class="editBtn">Edit</button> 
+            <button class="deleteMovie">Delete</button>
+            <button class="featuredBtn">${movie.is_featured ? "Remove Featured" : "Mark Featured"}</button>
+        </td>
+    `;
+  document.querySelector("#tableBody").appendChild(row);
+
+  row.querySelector(".deleteMovie").addEventListener("click", () => {
+    deleteMovie(movie.id, row);
+  });
+
+  row.querySelector(".featuredBtn").addEventListener("click", async () => {
+    const res = await fetch(`${SERVER_URL}/movies/${movie.id}/featured`, {
+        method: "POST"
+    })
+    const result = await res.json()
+    
+    if(res.ok) {
+        console.log(result);
+        row.querySelector('.featuredBtn').innerHTML = "Remove Featured"        
+        // row.querySelector('.featured').innerHTML = result"Yes"
+    }else{
+        alert(result.message || "error")
+    }
+  });
+
+  row.querySelector(".editBtn").addEventListener("click", () => {
+    currentEditId = movie.id;
+    editing = true;
+    openDialog();
+    document.querySelector(".heading").textContent = "Edit Existing Data:";
+    title.value = movie.title;
+    genre.value = movie.genre;
+    director.value = movie.director;
+    description.value = movie.description;
+    releaseYear.value = movie.release_year;
+    runtimeMinutes.value = movie.runtime_minutes;
+    featured.checked = movie.is_featured;
+  });
+}
+
+async function deleteMovie(id, row) {
+  let response = await fetch(SERVER_URL + `/movie/${id}`, {
+    method: "DELETE",
+  });
+
+  if (response.ok) {
+    row.remove();
+    console.log(`Successfully deleted movie ID: ${id}`);
+  } else {
+    alert("Error");
+  }
+}
+
+async function updateMovie(id) {
+  let response = await fetch(`http://localhost:4000/movies/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: title.value,
+      genre: genre.value,
+      director: director.value,
+      description: description.value,
+      release_year: Number(releaseYear.value),
+      runtime_minutes: Number(runtimeMinutes.value),
+      is_featured: featured.value,
+    }),
+  });
+
+  closeDialog();
+}
+
+filter.addEventListener("change", () => {
+  filtering = filter.value;
+  getMovies();
+});
+
+search.addEventListener("input", () => {
+  searching = search.value;
+  getMovies();
+});
+
+previous.addEventListener("click", () => {
+  if (page > 1) {
+    page -= 1;
+    numberDisplay.innerHTML = `${page}`;
+    getMovies();
+  } else {
+    alert("No more pages available.");
+  }
+});
+
+next.addEventListener("click", () => {
+  if (page < totalPages) {
+    page += 1;
+    numberDisplay.innerHTML = `${page}`;
+    getMovies();
+  } else {
+    alert("No more pages available.");
+  }
+});
+
+getMovies();

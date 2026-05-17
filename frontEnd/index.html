@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="nav">
+        <input
+          type="text"
+          id="search"
+          placeholder="Search Title or Director: "
+        />
+        <select id="filter">
+          <option value="">Filter By Genre</option>
+          <option value="Drama">Drama</option>
+          <option value="Thriller">Thriller</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+          <option value="Animation">Animation</option>
+          <option value="Documentary">Documentary</option>
+        </select>
+
+        <button class="addData">Add Data</button>
+      </div>
+
+      <dialog class="dialog">
+        <div class="insideDialog">
+          <h2 class="heading">Add New Data:</h2>
+          <input type="text" placeholder="Input Title:" id="titleInput" />
+          <select id="genreInput">
+            <option value="Filter">Input Genre:</option>
+            <option value="Drama">Drama</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Animation">Animation</option>
+            <option value="Documentary">Documentary</option>
+          </select>
+          <input type="text" placeholder="Input Director:" id="directorInput" />
+          <input
+            type="text"
+            placeholder="Input Description:"
+            id="descriptionInput"
+          />
+          <input
+            type="number"
+            placeholder="Input Release year:"
+            id="releaseYearInput"
+          />
+          <input
+            type="number"
+            placeholder="Input Runtime minutes:"
+            id="runTimeInput"
+          />
+          <div>
+            <label for="featuredInput">Featured?</label>
+            <input type="checkbox" id="featuredInput" />
+          </div>
+          <button class="submit">Submit</button>
+          <button class="closeDialog">Close</button>
+        </div>
+      </dialog>
+
+      <div class="tableContainer">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Title</th>
+              <th>Genre</th>
+              <th>Director</th>
+              <th>Description</th>
+              <th>Release year</th>
+              <th>Runtime minutes</th>
+              <th>Featured</th>
+              <th>Action Buttons</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="paginationBtn">
+            <button id="prev">previous</button>
+            <div id="numberDisplay">1</div>
+            <button id="next">next</button>
+        </div>
+        
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
